@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NBR Blog — Episode 1 (Bangla)</title>
+<meta name="description" content="A modern parable inspired by Kafka — Bangla blog with read-aloud and reading-time." />
+<style>
+  :root{
+    --bg:#f6f7f8;
+    --card:#ffffff;
+    --text:#0b0b0b;
+    --muted:#555b63;
+    --accent:#0a84ff;
+    --shadow:0 10px 30px rgba(2,8,23,0.08);
+    --radius:16px;
+  }
+  .dark{
+    --bg:#0b0d10;
+    --card:#0f1114;
+    --text:#eaeef2;
+    --muted:#9aa0a6;
+    --accent:#64b5ff;
+    --shadow:0 16px 40px rgba(0,0,0,0.5);
+  }
+  html,body{ height:100%; margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali","SolaimanLipi","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+  header{ max-width:900px; margin:24px auto 0; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand{ font-weight:800; letter-spacing:.3px; }
+  .controls{ display:flex; align-items:center; gap:8px; }
+  .btn{ appearance:none; border:none; cursor:pointer; font-weight:700; padding:10px 14px; border-radius:12px; background:linear-gradient(180deg,var(--accent),#1475ff); color:#fff; box-shadow:var(--shadow); }
+  .btn.secondary{ background:transparent; color:var(--accent); border:1px solid var(--accent); box-shadow:none; }
+  .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); }
+  main{ max-width:900px; margin:16px auto 80px; padding:0 16px; }
+  .hero{ padding:18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+  .meta{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .chip{ background:rgba(10,132,255,.10); color:var(--accent); padding:6px 10px; border-radius:999px; font-size:13px; font-weight:700; }
+  .muted{ color:var(--muted); font-size:13px; }
+  .tts{ display:flex; gap:8px; flex-wrap:wrap; }
+  .tts .btn{ padding:8px 12px; font-weight:700; }
+  .rate{ display:flex; align-items:center; gap:6px; }
+  .rate input[type="range"]{ width:130px; }
+  article{ padding:22px; line-height:1.85; font-size:1.05rem; }
+  article p{ margin: 0 0 1.1rem 0; }
+  footer{ max-width:900px; margin: 14px auto 30px; padding: 0 16px; color:var(--muted); font-size:13px; text-align:center; }
+  .toggle{ display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:var(--card); box-shadow:var(--shadow); }
+  .sr-only{ position:absolute; left:-9999px; }
+  @media print{
+    header,.tts,.toggle{ display:none !important; }
+    article{ background:#fff !important; box-shadow:none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">NBR Blog</div>
+  <div class="controls">
+    <div class="toggle">
+      <label for="darkToggle" class="muted">Dark</label>
+      <input id="darkToggle" type="checkbox" aria-label="Toggle dark mode">
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card hero" aria-label="Article meta and controls">
+    <div class="meta">
+      <span class="chip">Bangla</span>
+      <span id="readTime" class="muted">Calculating reading time…</span>
+    </div>
+    <div class="tts" aria-label="Text to speech controls">
+      <button class="btn" id="playBtn">Play</button>
+      <button class="btn secondary" id="pauseBtn">Pause/Resume</button>
+      <button class="btn secondary" id="stopBtn">Stop</button>
+      <div class="rate">
+        <label for="rate" class="muted">Rate</label>
+        <input id="rate" type="range" min="0.8" max="1.4" step="0.05" value="1.0" />
+        <span id="rateVal" class="muted">1.0×</span>
+      </div>
+    </div>
+  </section>
+
+  <article id="content" class="card" aria-label="Blog content">
+    <p>রফিক ঢাকার এক পুরোনো বাজারের পেছনে একটি ছোট ঘড়ি-মেরামতের দোকান চালাত। দোকানটা তার বাবার থেকে পাওয়া, তাই এতে ছিল গভীর দায়িত্ববোধ। ভোর হওয়ার আগেই সে দোকানের শাটার তোলে আর রাত গভীর না হলে তা নামায় না। সবাই জানত, “রফিক ভাইয়ের হাতে কোনো ঘড়ি বন্ধ থাকে না।” ক্রেতারা তার দক্ষতা আর সময়ানুবর্তিতায় মুগ্ধ ছিল।</p>
+    <p>দোকানের ভেতরে শত শত ঘড়ির টিকটিক শব্দ একসাথে বেজে উঠত—প্রথমে তা তাকে আনন্দ দিত। মনে হতো এই শব্দই তার জীবনের ছন্দ। কিন্তু সময়ের সঙ্গে সেই টিকটিক শব্দই তার জীবনের একমাত্র সুর হয়ে গেল। ধীরে ধীরে বাইরে পৃথিবীর শব্দ হারিয়ে গেল—আজান, হাসি, এমনকি নিজের নিঃশ্বাসের আওয়াজও সে শুনতে পেত না। তার পৃথিবী সীমাবদ্ধ হয়ে গেল কাঁটা ঘুরে চলা যন্ত্রের আওয়াজে।</p>
+    <p>এক বর্ষার রাতে প্রবল ঝড় এল। বিদ্যুৎ চলে গেল। মোমবাতির আলোয় রফিক এক ঘড়ির সূক্ষ্ম স্প্রিং পরীক্ষা করছিল। হঠাৎ সে কাঁচের ভেতর তাকিয়ে দেখল—তার মুখ নেই। কাঁচে শুধু ঘড়ি আর যন্ত্রের প্রতিফলন। সে কাঁচ মুছে দেখল, চশমা খুলে পরিষ্কার করল, কিন্তু প্রতিচ্ছবি ফিরে এল না। বুকের ওপর হাত রেখে দেখল হৃদস্পন্দন আছে, কিন্তু সেই ছন্দ যেন মানুষের নয়, ঘড়ির মতো যান্ত্রিক। চারপাশের ঘড়িগুলো অবিরত টিকটিক করছে, যেন তার অদৃশ্য হয়ে যাওয়া সময়ের সঙ্গে তামাশা করছে।</p>
+    <p>ভোর হলে সে আবার দোকান খুলল। আগের মতোই মানুষ এল, ঘড়ি মেরামত হলো, টাকা বিনিময় হলো। শুধু একটাই পার্থক্য—কাঁচে আর কোনো মুখ দেখা গেল না। সে কাজ করল, কিন্তু নিজের অস্তিত্বের ছায়া কোথাও রইল না।</p>
+    <p>রফিকের অদৃশ্য হয়ে যাওয়া কোনো অলৌকিক ঘটনা নয়; এটা বাস্তব জীবনের এক প্রতীক। দায়িত্বের ভারে মানুষ ধীরে ধীরে নিজের ভেতরের মানুষটাকে হারিয়ে ফেলে। কাজের মধ্যে মিশে গিয়ে সে একসময় কাজের যন্ত্রেই পরিণত হয়। ফ্রান্‌ৎস কাফকার গ্রেগর সামসা যেমন পরিবারের দায়ে নিজের অস্তিত্ব হারিয়েছিল, রফিকও ঠিক তেমনই তার শ্রম আর সময়ের ভেতর ডুবে গিয়ে মানুষ থেকে যন্ত্রে পরিণত হয়।</p>
+    <p>এই গল্পের ভয়ঙ্কর দিক হলো, সমাজ এই রফিকদেরই সবচেয়ে বেশি প্রশংসা করে—যারা অভিযোগ করে না, বিশ্রাম নেয় না, আর নিজের জীবনের বাইরে কিছু দেখতে পায় না। কিন্তু একদিন যখন এই নিরব কাজের মানুষরা আর কাজ করতে পারে না, তখনই তারা সমাজের চোখে অদৃশ্য হয়ে যায়।</p>
+    <p>আজকের যুগেও এমন রফিক অসংখ্য। শিক্ষক, ডাক্তার, অফিসকর্মী, ফ্রিল্যান্সার—সবাই সময়ের সঙ্গে লড়াই করছে, কিন্তু নিজের সময় হারিয়ে ফেলছে। ফোনের নোটিফিকেশন, মিটিং, ডেডলাইন—সব মিলিয়ে এক যান্ত্রিক জীবনের বন্দিত্ব।</p>
+    <p>যখন দায়িত্বই মানুষের একমাত্র পরিচয় হয়ে দাঁড়ায়, তখন “আমি” ধীরে ধীরে মুছে যায়। কাজ জীবনের অংশ হতে পারে, কিন্তু জীবন নয়। বিশ্রাম কোনো বিলাসিতা নয়, এটি পুনর্গঠনের প্রয়োজন। মানুষ সময়ের যন্ত্র নয়; তার সময় হলো নিঃশ্বাসের ফাঁকে অনুভূত জীবন।</p>
+    <p>কাফকা বলেছিলেন, জীবনের অর্থ এই যে এটি থেমে যায়। রফিকের কাহিনি যেন সেই কথারই সম্প্রসারণ—জীবনের অর্থ হারিয়ে যায়, যখন জীবন কেবল কাজের পুনরাবৃত্তিতে সীমাবদ্ধ হয়ে পড়ে। রফিক ঘড়ি ঠিক রাখার নেশায় নিজের সময়কে হারিয়ে ফেলেছিল। শেষ পর্যন্ত শুধু ঘড়িগুলোই টিকটিক করছিল; মানুষটি থেমে গিয়েছিল অদৃশ্য এক ছায়ায়।</p>
+  </article>
+</main>
+
+<footer>Smart way to Study - NBR</footer>
+
+<script>
+  // Theme toggle
+  const toggle = document.getElementById('darkToggle');
+  const savedTheme = localStorage.getItem('nbr_dark');
+  if(savedTheme === '1'){ document.documentElement.classList.add('dark'); toggle.checked = true; }
+  toggle.addEventListener('change', (e)=>{
+    const on = e.target.checked;
+    document.documentElement.classList.toggle('dark', on);
+    localStorage.setItem('nbr_dark', on ? '1' : '0');
+  });
+
+  // Reading time calc
+  const contentEl = document.getElementById('content');
+  function estimateReadingTime(text){
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    const minutes = words / 150; // ~150 wpm for Bangla
+    const totalSec = Math.max(1, Math.round(minutes * 60));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return { words, totalSec, label: m > 0 ? `${m} min ${s} sec read` : `${s} sec read` };
+  }
+  const plainText = contentEl.innerText || contentEl.textContent || '';
+  const est = estimateReadingTime(plainText);
+  document.getElementById('readTime').textContent = `Estimated reading time: ${est.label}`;
+
+  // Text-to-Speech via Web Speech API
+  const synth = window.speechSynthesis;
+  let utter = null;
+  let speaking = false;
+
+  function pickVoice(u){
+    const voices = synth.getVoices();
+    const bn = voices.find(v => /bn|Bengali|Bangla/i.test(v.lang + ' ' + v.name));
+    const hi = voices.find(v => /hi-|India|Hing|Hindi/i.test(v.lang + ' ' + v.name));
+    u.voice = bn || hi || null;
+  }
+
+  function createUtterance(text){
+    const u = new SpeechSynthesisUtterance(text);
+    pickVoice(u);
+    if(synth.onvoiceschanged !== undefined){
+      synth.onvoiceschanged = () => pickVoice(u);
+    }
+    u.rate = parseFloat(document.getElementById('rate').value || '1.0');
+    u.pitch = 1.0;
+    u.lang = 'bn-BD';
+    u.onend = () => { speaking = false; };
+    u.onerror = () => { speaking = false; };
+    return u;
+  }
+
+  function play(){
+    if(speaking){ return; }
+    utter = createUtterance(plainText);
+    speaking = true;
+    synth.speak(utter);
+  }
+  function pause(){
+    if(synth.speaking && !synth.paused){ synth.pause(); }
+    else if(synth.paused){ synth.resume(); }
+  }
+  function stop(){
+    synth.cancel();
+    speaking = false;
+  }
+
+  document.getElementById('playBtn').addEventListener('click', play);
+  document.getElementById('pauseBtn').addEventListener('click', pause);
+  document.getElementById('stopBtn').addEventListener('click', stop);
+  const rateInput = document.getElementById('rate');
+  const rateVal = document.getElementById('rateVal');
+  rateInput.addEventListener('input', ()=> { rateVal.textContent = rateInput.value + '×'; });
+</script>
+</body>
+</html>
