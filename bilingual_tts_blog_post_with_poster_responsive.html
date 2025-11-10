@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bilingual TTS Blog Post - Blog post (Responsive + Glow Toggle)</title>
+<meta name="description" content="Bilingual (Bangla/English) blog post with premium visuals, robust TTS, playful dark-mode toggle, and fully responsive layout.">
+<meta name="copyright" content="NBR">
+
+<style>
+  :root{
+    --bg:#f6f7f8;
+    --card:#ffffff;
+    --text:#0b0b0b;
+    --muted:#5b6168;
+    --accent:#0a84ff;
+    --accent2:#14c2ff;
+    --shadow:0 24px 70px rgba(2,8,23,0.12);
+    --radius:16px;
+    --space: clamp(12px, 1.8vw, 18px);
+    --space-lg: clamp(16px, 2.5vw, 28px);
+  }
+  .dark{
+    --bg:#0b0d10;
+    --card:#0f1114;
+    --text:#eaeef2;
+    --muted:#9aa0a6;
+    --accent:#64b5ff;
+    --accent2:#57f3ff;
+    --shadow:0 24px 70px rgba(0,0,0,0.55);
+  }
+  html,body{
+    min-height:100vh; margin:0; background:var(--bg); color:var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", "SolaimanLipi", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  .container{ max-width:min(1040px, 94vw); margin:0 auto; padding:0 var(--space); }
+  header{ display:flex; align-items:center; justify-content:space-between; padding:18px 0; gap: var(--space); flex-wrap: wrap; }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:.2px; }
+  .logo{ width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; display:grid; place-content:center; box-shadow:var(--shadow); }
+  .titlebar{ margin-top:6px; }
+  .titlebar h1{ margin:.2rem 0 0 0; font-size: clamp(22px, 4vw, 40px); line-height:1.2; }
+  .subtitle{ color:var(--muted); margin:.2rem 0 1rem 0; font-size: clamp(14px, 2vw, 18px); }
+  .chip{ background:rgba(10,132,255,.12); color:var(--accent); padding:6px 10px; border-radius:999px; font-size:13px; font-weight:700; white-space: nowrap; }
+  .muted{ color:var(--muted); }
+  .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .controls{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .btn{ appearance:none; border:none; cursor:pointer; font-weight:800; padding:10px 14px; border-radius:12px; background:linear-gradient(180deg,var(--accent),#1475ff); color:#fff; box-shadow:var(--shadow); }
+  .btn.secondary{ background:transparent; color:var(--accent); border:1px solid var(--accent); box-shadow:none; }
+  .meta{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .tts{ display:grid; grid-template-columns: repeat(12, 1fr); gap:8px; align-items:center; }
+  .tts .btn{ padding:8px 12px; white-space: nowrap; }
+  .tts > #playBtn{ grid-column: span 4; }
+  .tts > #pauseBtn{ grid-column: span 4; }
+  .tts > #stopBtn{ grid-column: span 4; }
+  .tts label{ white-space: nowrap; }
+  .voice select, .sel{ padding:8px 10px; border-radius:10px; border:1px solid rgba(0,0,0,.12); background:var(--card); color:var(--text); width:100%; }
+  .range{ width:100%; }
+  .slider-wrap{ display:grid; grid-template-columns: auto 1fr auto; align-items:center; gap:8px; min-width: 180px; }
+  article{ padding: clamp(18px, 2.4vw, 26px); line-height:1.9; font-size: clamp(16px, 1.3vw, 17px); }
+  article p{ margin:0 0 1.08rem 0; }
+  article p strong{ font-weight:900; }
+  footer{ text-align:center; color:var(--muted); font-size:13px; padding:18px 0 28px; }
+  /* Premium background */
+  .parallax{
+    position:fixed; inset:-28vmax -12vmax auto -12vmax; height:60vmax; pointer-events:none; z-index:-1;
+    background:
+      radial-gradient(60vmax 60vmax at 12% 20%, rgba(20,194,255,.16), transparent 55%),
+      radial-gradient(50vmax 50vmax at 82% 12%, rgba(10,132,255,.20), transparent 55%),
+      radial-gradient(45vmax 45vmax at 70% 86%, rgba(120,80,255,.14), transparent 55%);
+    filter:blur(28px) saturate(120%);
+    animation:float 18s ease-in-out infinite;
+  }
+  @keyframes float{ 0%,100%{transform:translate3d(0,0,0)} 50%{transform:translate3d(0,-16px,0)} }
+  /* Reveal */
+  .reveal{ opacity:0; transform:translateY(16px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+  /* Hover float */
+  .hover-float{ transform:translateY(0); transition:transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s; }
+  .hover-float:hover{ transform:translateY(-6px); box-shadow:0 26px 80px rgba(2,8,23,0.16); }
+  /* Inline SVG responsiveness */
+  .svg-wrap svg{ width:100%; height:auto; display:block; }
+  /* Responsive figure/poster */
+  .poster-wrap img{ width:100%; height:auto; display:block; border-radius:inherit; }
+  .figure-grid{ display:grid; gap:var(--space); }
+  /* TTS highlight */
+  .tts-highlight{ background:rgba(10,132,255,.22); padding:0 .2rem; border-radius:4px; }
+  /* HERO grid */
+  .hero{
+    padding: var(--space);
+    display: grid; gap: var(--space);
+    grid-template-columns: 1.2fr .8fr;
+    align-items: center;
+  }
+  @media (max-width: 980px){
+    .tts{ grid-template-columns: repeat(6, 1fr); }
+    .tts > #playBtn, .tts > #pauseBtn, .tts > #stopBtn{ grid-column: span 2; }
+    .slider-wrap{ grid-column: span 3; }
+  }
+  @media (max-width: 680px){
+    header{ justify-content: center; }
+    .tts{ grid-template-columns: repeat(4, 1fr); }
+    .tts > #playBtn, .tts > #pauseBtn, .tts > #stopBtn{ grid-column: span 4; }
+    .slider-wrap{ grid-column: span 4; }
+    .hero{ grid-template-columns: 1fr; }
+  }
+  /* Gallery responsive grid */
+  .gallery{
+    display:grid; gap:14px; margin-top:16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  /* Reduce motion preference */
+  @media (prefers-reduced-motion: reduce){
+    .parallax{ animation: none; }
+    .reveal{ transition: none; }
+    .hover-float{ transition: none; }
+  }
+
+  /* ===== Playful Glow Dark Toggle ===== */
+  .glow-toggle{
+    --w: 74px; --h: 38px; --p: 4px;
+    width: var(--w); height: var(--h); border-radius: 999px; position: relative; border: none; cursor: pointer;
+    background: radial-gradient(120% 180% at 20% 20%, rgba(255,255,255,.75), rgba(255,255,255,.1)) , linear-gradient(135deg, #0a84ff, #14c2ff);
+    box-shadow: 0 10px 30px rgba(20,194,255,.35), inset 0 0 0 2px rgba(255,255,255,.25);
+    transition: transform .2s ease, box-shadow .3s ease, background .6s ease;
+  }
+  .glow-toggle:hover{ transform: translateY(-1px); box-shadow: 0 16px 40px rgba(20,194,255,.45); }
+  .glow-toggle:active{ transform: translateY(0); }
+  .glow-toggle::before{
+    content: ""; position: absolute; inset: -18px; border-radius: inherit;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(20,194,255,.22), transparent 60%);
+    filter: blur(8px); opacity: 0; transition: opacity .6s ease;
+  }
+  .glow-toggle[aria-pressed="true"]{
+    background: radial-gradient(120% 180% at 80% 80%, rgba(0,0,0,.25), rgba(0,0,0,.5)) , linear-gradient(135deg, #1f2937, #111827);
+    box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.06);
+  }
+  .glow-toggle[aria-pressed="true"]::before{ opacity: 1; }
+  .glow-toggle .thumb{
+    position: absolute; top: var(--p); left: var(--p); width: calc(var(--h) - var(--p)*2); height: calc(var(--h) - var(--p)*2);
+    border-radius: 50%; background: #fff; display: grid; place-content: center;
+    box-shadow: 0 8px 20px rgba(2,8,23,.25); transition: left .45s cubic-bezier(.2,.8,.2,1), background .45s;
+  }
+  .glow-toggle[aria-pressed="true"] .thumb{ left: calc(var(--w) - var(--h) + var(--p)); background: #0f172a; }
+  .glow-toggle svg{ width: 20px; height: 20px; transition: transform .45s ease, opacity .45s ease; }
+  .icon-sun{ color: #ffb020; }
+  .icon-moon{ color: #cbd5e1; opacity: 0; transform: rotate(-20deg) scale(.9); }
+  .glow-toggle[aria-pressed="true"] .icon-sun{ opacity: 0; transform: rotate(20deg) scale(.9); }
+  .glow-toggle[aria-pressed="true"] .icon-moon{ opacity: 1; transform: rotate(0deg) scale(1); }
+  .toggle-wrap{ display:flex; align-items:center; gap:10px; background:transparent; }
+  .toggle-wrap .label{ font-size: 12px; color: var(--muted); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="parallax" aria-hidden="true"></div>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo">NBR</div>
+      <div>Bilingual TTS Blog Post - Blog post</div>
+    </div>
+    <div class="controls">
+      <div class="lang">
+        <span id="langLabel" class="muted">Language: বাংলা</span>
+        <button id="toggleLang" class="btn secondary">Switch to English</button>
+      </div>
+      <!-- Glowing dark-mode toggle -->
+      <div class="toggle-wrap">
+        <span class="label">Theme</span>
+        <button id="glowDark" class="glow-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+          <span class="thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="titlebar">
+    <h1 id="pageTitle">ঘড়িওয়ালার ছায়া</h1>
+    <p id="subtitle" class="subtitle">থিম: দায়িত্বের ভারে আত্মপরিচয়ের বিলোপ</p>
+  </section>
+
+  <!-- HERO -->
+  <section class="card hero reveal">
+    <div>
+      <div class="meta">
+        <span id="langChip" class="chip">Bangla</span>
+        <span id="readTime" class="muted">Calculating reading time…</span>
+      </div>
+
+      <div class="tts" style="margin-top:12px;">
+        <button class="btn" id="playBtn">Play</button>
+        <button class="btn secondary" id="pauseBtn">Pause/Resume</button>
+        <button class="btn secondary" id="stopBtn" style="color:#e11; border-color:#e11;">Stop</button>
+
+        <div class="slider-wrap">
+          <label for="rate" class="muted">Rate</label>
+          <input id="rate" class="range" type="range" min="0.8" max="1.4" step="0.05" value="1.0">
+          <span id="rateVal" class="muted">1.0×</span>
+        </div>
+
+        <div class="slider-wrap">
+          <label for="volume" class="muted">Volume</label>
+          <input id="volume" class="range" type="range" min="0" max="1" step="0.05" value="1.0">
+          <span class="muted" id="volVal"></span>
+        </div>
+
+        <div class="voice" style="min-width:200px;">
+          <label for="voiceSel" class="muted">Voice</label>
+          <select id="voiceSel" class="sel"></select>
+        </div>
+      </div>
+      <div id="ttsStatus" class="muted" style="margin-top:6px; min-height:1.25rem;" aria-live="polite"></div>
+    </div>
+
+    <figure class="hover-float figure-grid">
+      <div class="svg-wrap">
+        <!-- Abstract clocks SVG -->
+        <svg viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract clocks">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#0a84ff" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#14c2ff" stop-opacity=".18"/>
+            </linearGradient>
+            <linearGradient id="g2" x1="1" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#7840ff" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#0a84ff" stop-opacity=".16"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="720" fill="url(#g1)"/>
+          <g fill="none" stroke="white" stroke-opacity=".8" stroke-width="2">
+            <circle cx="220" cy="280" r="110"/>
+            <circle cx="520" cy="200" r="150"/>
+            <circle cx="900" cy="320" r="180"/>
+            <circle cx="1040" cy="150" r="60"/>
+            <circle cx="340" cy="540" r="80"/>
+            <g stroke-width="4">
+              <line x1="220" y1="280" x2="220" y2="190"/>
+              <line x1="220" y1="280" x2="300" y2="280"/>
+              <line x1="520" y1="200" x2="520" y2="80"/>
+              <line x1="520" y1="200" x2="650" y2="200"/>
+              <line x1="900" y1="320" x2="900" y2="170"/>
+              <line x1="900" y1="320" x2="1040" y2="320"/>
+              <line x1="1040" y1="150" x2="1040" y2="120"/>
+              <line x1="1040" y1="150" x2="1080" y2="150"/>
+              <line x1="340" y1="540" x2="340" y2="480"/>
+              <line x1="340" y1="540" x2="400" y2="540"/>
+            </g>
+          </g>
+          <rect x="0" y="0" width="1200" height="720" fill="url(#g2)"/>
+        </svg>
+      </div>
+
+      <figcaption class="muted" style="font-size:13px;">“Repair every clock, but don’t disappear inside the ticking.”</figcaption>
+
+      <!-- Poster image (responsive) -->
+      <div class="poster-wrap" style="margin-top:6px; border-radius:16px; overflow:hidden; box-shadow:var(--shadow);">
+        <img src="A_poster_for_a_fictional_story_or_piece_titled_&quot;Th.png"
+             alt="Poster for The Clockworker’s Shadow"
+             loading="lazy" decoding="async">
+      </div>
+    </figure>
+  </section>
+
+  <article id="content" class="card reveal" aria-label="Blog content"></article>
+
+  <!-- Responsive Mini gallery -->
+  <section class="reveal gallery">
+    <div class="card hover-float" style="padding:12px;">
+      <div class="svg-wrap" style="border-radius:12px; overflow:hidden;">
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Storm & Candle">
+          <defs>
+            <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#0a84ff" stop-opacity=".30"/>
+              <stop offset="1" stop-color="#001a33" stop-opacity=".9"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="260" fill="url(#sky)"/>
+          <g stroke="white" stroke-opacity=".5">
+            <path d="M40 80 Q 80 60 120 80 T 200 80 T 280 85 T 360 80 T 440 90 T 520 80" fill="none"/>
+            <path d="M50 90 Q 100 70 150 90 T 250 90 T 350 95 T 450 90 T 550 95" fill="none"/>
+          </g>
+          <g>
+            <rect x="280" y="50" width="6" height="80" fill="#ffd27a"/>
+            <circle cx="283" cy="45" r="10" fill="#ffefbf"/>
+            <path d="M276 50 C 280 30 290 30 290 50 C 288 55 278 55 276 50 Z" fill="#ff9f43"/>
+          </g>
+        </svg>
+      </div>
+      <p class="muted" style="font-size:13px; margin:8px 0 4px;">Monsoon night motif: a candle among clocks.</p>
+    </div>
+
+    <div class="card hover-float" style="padding:12px;">
+      <div class="svg-wrap" style="border-radius:12px; overflow:hidden;">
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Empty Reflection">
+          <defs>
+            <linearGradient id="glass" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#14c2ff" stop-opacity=".25"/>
+              <stop offset="1" stop-color="#0a84ff" stop-opacity=".18"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="260" fill="#0b1220"/>
+          <rect x="180" y="30" width="240" height="200" rx="16" fill="url(#glass)" stroke="white" stroke-opacity=".6"/>
+          <circle cx="240" cy="100" r="20" stroke="#fff" stroke-opacity=".7" fill="none"/>
+          <rect x="265" y="85" width="80" height="30" rx="6" fill="#fff" fill-opacity=".08"/>
+        </svg>
+      </div>
+      <p class="muted" style="font-size:13px; margin:8px 0 4px;">The pane reflects tools, but the face is missing.</p>
+    </div>
+
+    <div class="card hover-float" style="padding:12px;">
+      <div class="svg-wrap" style="border-radius:12px; overflow:hidden;">
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Work & Rest">
+          <rect width="600" height="260" fill="#0d1a2d"/>
+          <g transform="translate(80,40)" fill="none" stroke="#9ad1ff" stroke-opacity=".8">
+            <circle cx="60" cy="60" r="55"/>
+            <line x1="60" y1="60" x2="60" y2="20"/>
+            <line x1="60" y1="60" x2="100" y2="60"/>
+            <rect x="200" y="20" width="220" height="80" rx="12" fill="#0a84ff" fill-opacity=".18" stroke="#9ad1ff"/>
+            <text x="210" y="70" fill="#9ad1ff" font-size="18">Rest is reconstruction</text>
+          </g>
+        </svg>
+      </div>
+      <p class="muted" style="font-size:13px; margin:8px 0 4px;">Rest isn’t luxury—it rebuilds you.</p>
+    </div>
+  </section>
+
+  <footer>Smart Blogging 2025 - NBR</footer>
+</div>
+
+<script>
+  // ==== Scroll reveal ====
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold:.14 });
+  document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+
+  // ==== New Glow Toggle Logic ====
+  const glowBtn = document.getElementById('glowDark');
+  const savedTheme = localStorage.getItem('blog_dark_mode');
+  if(savedTheme === '1'){
+    document.documentElement.classList.add('dark');
+    glowBtn.setAttribute('aria-pressed', 'true');
+  }
+  glowBtn.addEventListener('click', ()=>{
+    const nowDark = !document.documentElement.classList.contains('dark');
+    document.documentElement.classList.toggle('dark', nowDark);
+    glowBtn.setAttribute('aria-pressed', String(nowDark));
+    localStorage.setItem('blog_dark_mode', nowDark ? '1' : '0');
+  });
+
+  // ==== Language/content ====
+  const contentBN = [
+    "রফিক ঢাকার এক পুরোনো বাজারের পেছনে একটি ছোট ঘড়ি-মেরামতের দোকান চালাত। দোকানটা তার বাবার থেকে পাওয়া, তাই এতে ছিল গভীর দায়িত্ববোধ। ভোর হওয়ার আগেই সে দোকানের শাটার তোলে আর রাত গভীর না হলে তা নামায় না। সবাই জানত, “রফিক ভাইয়ের হাতে কোনো ঘড়ি বন্ধ থাকে না।” ক্রেতারা তার দক্ষতা আর সময়ানুবর্তিতায় মুগ্ধ ছিল।",
+    "দোকানের ভেতরে শত শত ঘড়ির টিকটিক শব্দ একসাথে বেজে উঠত—প্রথমে তা তাকে আনন্দ দিত। মনে হতো এই শব্দই তার জীবনের ছন্দ। কিন্তু সময়ের সঙ্গে সেই টিকটিক শব্দই তার জীবনের একমাত্র সুর হয়ে গেল। ধীরে ধীরে বাইরে পৃথিবীর শব্দ হারিয়ে গেল—আজান, হাসি, এমনকি নিজের নিঃশ্বাসের আওয়াজও সে শুনতে পেত না। তার পৃথিবী সীমাবদ্ধ হয়ে গেল কাঁটা ঘুরে চলা যন্ত্রের আওয়াজে।",
+    "এক বর্ষার রাতে প্রবল ঝড় এল। বিদ্যুৎ চলে গেল। মোমবাতির আলোয় রফিক এক ঘড়ির সূক্ষ্ম স্প্রিং পরীক্ষা করছিল। হঠাৎ সে কাঁচের ভেতর তাকিয়ে দেখল—তার মুখ নেই। কাঁচে শুধু ঘড়ি আর যন্ত্রের প্রতিফলন। সে কাঁচ মুছে দেখল, চশমা খুলে পরিষ্কার করল, কিন্তু প্রতিচ্ছবি ফিরে এল না। বুকের ওপর হাত রেখে দেখল হৃদস্পন্দন আছে, কিন্তু সেই ছন্দ যেন মানুষের নয়, ঘড়ির মতো যান্ত্রিক। চারপাশের ঘড়িগুলো অবিরত টিকটিক করছে, যেন তার অদৃশ্য হয়ে যাওয়া সময়ের সঙ্গে তামাশা করছে।",
+    "<strong>ভোর হলে সে আবার দোকান খুলল।</strong> আগের মতোই মানুষ এল, ঘড়ি মেরামত হলো, টাকা বিনিময় হলো। শুধু একটাই পার্থক্য—কাঁচে আর কোনো মুখ দেখা গেল না। সে কাজ করল, কিন্তু নিজের অস্তিত্বের ছায়া কোথাও রইল না।",
+    "রফিকের অদৃশ্য হয়ে যাওয়া কোনো অলৌকিক ঘটনা নয়; এটা বাস্তব জীবনের এক প্রতীক। দায়িত্বের ভারে মানুষ ধীরে ধীরে নিজের ভেতরের মানুষটাকে হারিয়ে ফেলে। কাজের মধ্যে মিশে গিয়ে সে একসময় কাজের যন্ত্রেই পরিণত হয়। ফ্রান্‌ৎস কাফকার গ্রেগর সামসা যেমন পরিবারের দায়ে নিজের অস্তিত্ব হারিয়েছিল, রফিকও ঠিক তেমনই তার শ্রম আর সময়ের ভেতর ডুবে গিয়ে মানুষ থেকে যন্ত্রে পরিণত হয়।",
+    "এই গল্পের ভয়ঙ্কর দিক হলো, সমাজ এই রফিকদেরই সবচেয়ে বেশি প্রশংসা করে—যারা অভিযোগ করে না, বিশ্রাম নেয় না, আর নিজের জীবনের বাইরে কিছু দেখতে পায় না। কিন্তু একদিন যখন এই নিরব কাজের মানুষরা আর কাজ করতে পারে না, তখনই তারা সমাজের চোখে অদৃশ্য হয়ে যায়।",
+    "<strong>আজকের যুগেও এমন রফিক অসংখ্য।</strong> শিক্ষক, ডাক্তার, অফিসকর্মী, ফ্রিল্যান্সার—সবাই সময়ের সঙ্গে লড়াই করছে, কিন্তু নিজের সময় হারিয়ে ফেলছে। ফোনের নোটিফিকেশন, মিটিং, ডেডলাইন—সব মিলিয়ে এক যান্ত্রিক জীবনের বন্দিত্ব।",
+    "যখন দায়িত্বই মানুষের একমাত্র পরিচয় হয়ে দাঁড়ায়, তখন “আমি” ধীরে ধীরে মুছে যায়। কাজ জীবনের অংশ হতে পারে, কিন্তু জীবন নয়। <strong>বিশ্রাম কোনো বিলাসিতা নয়, এটি পুনর্গঠনের প্রয়োজন।</strong> মানুষ সময়ের যন্ত্র নয়; তার সময় হলো নিঃশ্বাসের ফাঁকে অনুভূত জীবন।",
+    "কাফকা বলেছিলেন, জীবনের অর্থ এই যে এটি থেমে যায়। রফিকের কাহিনি যেন সেই কথারই সম্প্রসারণ—জীবনের অর্থ হারিয়ে যায়, যখন জীবন কেবল কাজের পুনরাবৃত্তিতে সীমাবদ্ধ হয়ে পড়ে। রফিক ঘড়ি ঠিক রাখার নেশায় নিজের সময়কে হারিয়ে ফেলেছিল। শেষ পর্যন্ত শুধু ঘড়িগুলোই টিকটিক করছিল; মানুষটি থেমে গিয়েছিল অদৃশ্য এক ছায়ায়।"
+  ];
+  const contentEN = [
+    "Rafiq ran a small clock-repair shop behind an old market in Dhaka. The shop had come from his father, and with it a deep sense of duty. He lifted the shutter before dawn and did not lower it until late at night. Everyone knew, “No clock stops in Rafiq bhai’s hands.” Customers admired his skill and punctuality.",
+    "Inside, hundreds of clocks ticked at once. At first, the sound delighted him; it felt like the rhythm of his life. But over time that ticking became the only music he could hear. The outside world faded—call to prayer, laughter, even the sound of his own breath. His world narrowed to the turning of hands and gears.",
+    "One stormy monsoon night the power went out. By candlelight Rafiq examined a delicate spring. He glanced at the glass and found no face there. The pane reflected only clocks and tools. He wiped the glass, cleaned his spectacles, and looked again—still no reflection. He pressed a hand to his chest: his heart beat steadily, but the rhythm felt mechanical, like a clock. Around him the clocks kept ticking, as if mocking the fact that he had slipped out of time.",
+    "<strong>At dawn he opened the shop again.</strong> People came, watches were repaired, money changed hands. Only one thing was different—no face appeared in the glass. He worked, but his own presence left no shadow.",
+    "Rafiq’s disappearance is not supernatural; it is symbolic. Under the weight of duty a person slowly loses the human being within. Immersed in work, one eventually becomes a tool of work. As Franz Kafka’s Gregor Samsa lost his place in the family, Rafiq too dissolves into labor and time until he is more instrument than man.",
+    "The unsettling truth is that society most loudly praises people like Rafiq—those who never complain, never rest, and never look beyond their tasks. Yet the day such silent workers can no longer perform, they become invisible to the very eyes that once admired them.",
+    "<strong>There are countless Rafiqs today.</strong> Teachers, doctors, office workers, freelancers—we race time and lose our own. Notifications, meetings, deadlines—all of it combines into the confinement of a mechanical life.",
+    "When duty becomes a person’s only identity, the “I” fades. Work can be part of life, but it is not life itself. <strong>Rest is not a luxury; it is reconstruction.</strong> A human being is not a timepiece; our time is the life we feel between breaths.",
+    "Kafka wrote that the meaning of life is that it ends. Rafiq’s story extends that idea: meaning is also lost when life is reduced to repetition. In his zeal to keep clocks on time, he misplaced his own. In the end only the clocks kept ticking; the man stopped, a shadow unseen."
+  ];
+  const titles = {
+    bn: { title:"ঘড়িওয়ালার ছায়া", sub:"থিম: দায়িত্বের ভারে আত্মপরিচয়ের বিলোপ" },
+    en: { title:"The Clockworker’s Shadow", sub:"Theme: Overwork and the Loss of Self" }
+  };
+
+  let currentLang = localStorage.getItem('blog_lang') || 'bn';
+  const contentEl = document.getElementById('content');
+  const readTimeEl = document.getElementById('readTime');
+  const langLabel = document.getElementById('langLabel');
+  const langChip = document.getElementById('langChip');
+  const toggleLangBtn = document.getElementById('toggleLang');
+  const pageTitle = document.getElementById('pageTitle');
+  const subtitle = document.getElementById('subtitle');
+  const synth = window.speechSynthesis;
+  const playBtn = document.getElementById('playBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const rateInput = document.getElementById('rate');
+  const rateVal = document.getElementById('rateVal');
+  const volInput = document.getElementById('volume');
+  const voiceSel = document.getElementById('voiceSel');
+  const ttsStatus = document.getElementById('ttsStatus');
+
+  function estimateReadingTime(text, lang){
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    const wpm = lang === 'bn' ? 150 : 180;
+    const minutes = words / wpm;
+    const totalSec = Math.max(1, Math.round(minutes*60));
+    const m = Math.floor(totalSec/60), s = totalSec%60;
+    return {label: m>0 ? `${m} min ${s} sec read` : `${s} sec read`};
+  }
+  function updateReadTime(){
+    const plain = (contentEl.innerText || contentEl.textContent || '');
+    readTimeEl.textContent = `Estimated reading time: ${estimateReadingTime(plain, currentLang).label}`;
+  }
+  function renderContent(){
+    const arr = currentLang==='bn' ? contentBN : contentEN;
+    contentEl.innerHTML = arr.map((p,i)=>`<p id="p-${i}">${p}</p>`).join('');
+    langLabel.textContent = currentLang==='bn' ? 'Language: বাংলা' : 'Language: English';
+    langChip.textContent = currentLang==='bn' ? 'Bangla' : 'English';
+    toggleLangBtn.textContent = currentLang==='bn' ? 'Switch to English' : 'বাংলায় দেখুন';
+    document.documentElement.lang = currentLang==='bn' ? 'bn' : 'en';
+    pageTitle.textContent = titles[currentLang].title;
+    subtitle.textContent = titles[currentLang].sub;
+    updateReadTime();
+    stopTTS(); populateVoices();
+  }
+
+  toggleLangBtn.addEventListener('click', ()=>{
+    currentLang = currentLang==='bn' ? 'en' : 'bn';
+    localStorage.setItem('blog_lang', currentLang);
+    renderContent();
+  });
+
+  // ==== TTS ====
+  let utterQueue=[]; let queueIndex=0; let speaking=false; let primed=false;
+  function setStatus(msg,isErr=false){ ttsStatus.textContent = msg||''; ttsStatus.style.color = isErr? '#d11' : 'var(--muted)'; }
+  function splitIntoChunks(text){
+    const sentences = text.split(/(?<=[.!?।])\s+/);
+    const chunks=[]; sentences.forEach(s=>{
+      let t=s.trim(); if(!t) return;
+      while(t.length>240){ chunks.push(t.slice(0,240)); t=t.slice(240); }
+      chunks.push(t);
+    }); return chunks;
+  }
+  function getAllChunks(){
+    const paras = Array.from(contentEl.querySelectorAll('p'));
+    const all=[]; paras.forEach(p=>{
+      const id=p.id, t=p.textContent.trim(); if(!t) return;
+      splitIntoChunks(t).forEach(chunk=> all.push({text:chunk, id}));
+    }); return all;
+  }
+  function waitForVoices(timeout=6000){return new Promise(res=>{
+    const start=Date.now(); (function check(){ if(synth.getVoices().length>0 || Date.now()-start>timeout){res();} else {setTimeout(check,120);} })();
+  });}
+  function preferredVoicesForLang(lang, voices){
+    if(lang==='bn'){
+      const exact=voices.filter(v=>/(^|\s)(bn|bn-BD|bn-IN)(\s|$)/i.test(v.lang) || /bengali|bangla/i.test(v.name));
+      const hi=voices.filter(v=>/hi-|india/i.test(v.lang));
+      return [...exact, ...hi];
+    } else {
+      return voices.filter(v=>/^en-/i.test(v.lang) || /(English)/i.test(v.name));
+    }
+  }
+  function populateVoices(){
+    const voices=synth.getVoices();
+    voiceSel.innerHTML='';
+    const pref=preferredVoicesForLang(currentLang, voices);
+    const list=pref.length?pref:voices;
+    list.forEach(v=>{
+      const o=document.createElement('option'); o.value=v.name; o.textContent=`${v.name} (${v.lang})`; voiceSel.appendChild(o);
+    });
+    if(list[0]) voiceSel.value=list[0].name;
+  }
+  function pickVoice(){const name=voiceSel.value; const voices=synth.getVoices(); return voices.find(v=>v.name===name)||voices[0]||null; }
+  function clearHighlights(){
+    contentEl.querySelectorAll('.tts-highlight').forEach(span=>{ const parent=span.parentNode; parent.replaceChild(document.createTextNode(span.textContent), span); });
+  }
+  function highlightChunk(text,id){
+    clearHighlights(); const p=document.getElementById(id); if(!p) return;
+    const safe=text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const re=new RegExp(safe,'i');
+    p.innerHTML = p.innerHTML.replace(re, m=>`<span class="tts-highlight">${m}</span>`);
+    p.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  async function primeIOS(){ if(primed) return; const u=new SpeechSynthesisUtterance('.'); u.volume=0; synth.speak(u); await new Promise(r=>setTimeout(r,150)); synth.cancel(); primed=true; }
+  function buildQueue(){
+    const chunks=getAllChunks();
+    utterQueue = chunks.map(({text,id})=>{
+      const u=new SpeechSynthesisUtterance(text);
+      const v=pickVoice(); if(v) u.voice=v;
+      u.lang = currentLang==='bn' ? 'bn-BD' : 'en-US';
+      u.rate=parseFloat(rateInput.value||'1.0'); u.pitch=1.0; u.volume=parseFloat(volInput.value||'1.0');
+      u.onstart=()=>highlightChunk(text,id); u.onend=handleEnd; u.onerror=()=>{ setStatus('TTS error.',true); speaking=false; };
+      return u;
+    }); queueIndex=0;
+  }
+  async function startSpeaking(){
+    if(!('speechSynthesis' in window)){ setStatus('Text-to-Speech not supported in this browser.', true); return; }
+    if(speaking) return;
+    setStatus('Loading voices…'); await waitForVoices(); if(voiceSel.options.length===0) populateVoices();
+    await primeIOS(); synth.cancel(); clearHighlights(); buildQueue();
+    if(utterQueue.length===0){ setStatus('Nothing to read.', true); return; }
+    speaking=true; setStatus('Reading…'); synth.speak(utterQueue[queueIndex]);
+  }
+  function handleEnd(){ clearHighlights(); queueIndex++; if(queueIndex<utterQueue.length){ synth.speak(utterQueue[queueIndex]); } else { speaking=false; setStatus('Done.'); } }
+  function pauseOrResume(){ if(!('speechSynthesis' in window)) return; if(synth.speaking && !synth.paused){ synth.pause(); setStatus('Paused.'); } else if(synth.paused){ synth.resume(); setStatus('Reading…'); } }
+  function stopTTS(){ if(!('speechSynthesis' in window)) return; synth.cancel(); speaking=false; queueIndex=0; clearHighlights(); setStatus('Stopped.'); }
+
+  playBtn.addEventListener('click', startSpeaking);
+  pauseBtn.addEventListener('click', pauseOrResume);
+  stopBtn.addEventListener('click', stopTTS);
+  rateInput.addEventListener('input', ()=> rateVal.textContent = rateInput.value + '×' );
+  volInput.addEventListener('input', ()=> document.getElementById('volVal').textContent = volInput.value );
+
+  // ==== Init ====
+  function init(){ renderContent(); }
+  window.addEventListener('load', init);
+</script>
+</body>
+</html>
